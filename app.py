@@ -12,19 +12,45 @@ API_KEY = "37b95770df50dce61201d58c967afd2e"
 if not os.path.exists("model"):
     os.makedirs("model")
 
+similarity_path = "model/similarity.pkl"
+
 # -----------------------------
-# Download similarity file if not present
+# Safe download function
 # -----------------------------
-if not os.path.exists("model/similarity.pkl"):
-    url = "https://drive.google.com/uc?id=1mHnCGC6SnPiTRfO3pmhkTqzt_k-1U3dr"
-    response = requests.get(url)
-    open("model/similarity.pkl", "wb").write(response.content)
+def download_file(url, save_path):
+    response = requests.get(url, stream=True)
+    total_size = int(response.headers.get('content-length', 0))
+
+    with open(save_path, "wb") as file:
+        for chunk in response.iter_content(chunk_size=1024):
+            if chunk:
+                file.write(chunk)
+
+# -----------------------------
+# Download similarity file safely
+# -----------------------------
+if not os.path.exists(similarity_path) or os.path.getsize(similarity_path) < 100000000:
+    with st.spinner("Downloading model... please wait ⏳"):
+        download_file(
+            "https://drive.google.com/uc?id=1mHnCGC6SnPiTRfO3pmhkTqzt_k-1U3dr",
+            similarity_path
+        )
 
 # -----------------------------
 # Load data
 # -----------------------------
 movies = pickle.load(open('model/movie_list.pkl', 'rb'))
-similarity = pickle.load(open("model/similarity.pkl", "rb"))
+
+try:
+    similarity = pickle.load(open(similarity_path, "rb"))
+except:
+    st.error("Model file corrupted. Re-downloading...")
+    os.remove(similarity_path)
+    download_file(
+        "https://drive.google.com/uc?id=1mHnCGC6SnPiTRfO3pmhkTqzt_k-1U3dr",
+        similarity_path
+    )
+    similarity = pickle.load(open(similarity_path, "rb"))
 
 # -----------------------------
 # Fetch poster
