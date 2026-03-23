@@ -29,12 +29,17 @@ def download_file(url, save_path):
 # -----------------------------
 # Download similarity file safely
 # -----------------------------
-if not os.path.exists(similarity_path) or os.path.getsize(similarity_path) < 100000000:
+import gdown
+
+similarity_path = "model/similarity.pkl"
+url = "https://drive.google.com/uc?id=1mHnCGC6SnPiTRfO3pmhkTqzt_k-1U3dr"
+
+# -----------------------------
+# Download similarity file safely
+# -----------------------------
+if not os.path.exists(similarity_path):
     with st.spinner("Downloading model... please wait ⏳"):
-        download_file(
-            "https://drive.google.com/uc?id=1mHnCGC6SnPiTRfO3pmhkTqzt_k-1U3dr",
-            similarity_path
-        )
+        gdown.download(url, similarity_path, quiet=False)
 
 # -----------------------------
 # Load data
@@ -46,10 +51,7 @@ try:
 except:
     st.error("Model file corrupted. Re-downloading...")
     os.remove(similarity_path)
-    download_file(
-        "https://drive.google.com/uc?id=1mHnCGC6SnPiTRfO3pmhkTqzt_k-1U3dr",
-        similarity_path
-    )
+    gdown.download(url, similarity_path, quiet=False)
     similarity = pickle.load(open(similarity_path, "rb"))
 
 # -----------------------------
