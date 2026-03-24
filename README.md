@@ -65,7 +65,7 @@ streamlit run app.py
 
 ## 🌐 Live Demo
 
-👉 (Add your Streamlit link here after deployment)
+👉 (https://movie-recommender-2emvcxh4tfiw29gc3pmg2c.streamlit.app/)
 
 ---
 
